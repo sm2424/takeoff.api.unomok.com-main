@@ -1,0 +1,23 @@
+FROM node:20-bookworm
+
+WORKDIR /app
+
+# Install pnpm
+RUN npm install -g pnpm
+
+# Copy all files
+COPY . .
+
+# Install dependencies
+RUN pnpm install
+
+# Build the frontend and its dependencies
+RUN pnpm run build-frontend
+
+# Copy entrypoint script
+COPY apps/frontend/frontend-entrypoint.sh /frontend-entrypoint.sh
+RUN chmod +x /frontend-entrypoint.sh
+
+EXPOSE 3000
+
+ENTRYPOINT ["/frontend-entrypoint.sh"]

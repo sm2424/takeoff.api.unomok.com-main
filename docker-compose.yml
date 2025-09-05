@@ -1,0 +1,67 @@
+services:
+  mysql:
+    image: mysql:8.0
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: takeoff
+      MYSQL_USER: takeoffuser
+      MYSQL_PASSWORD: takeoffpass
+      MYSQL_ROOT_HOST: '%'
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./mysql.conf.d:/etc/mysql/conf.d
+
+  redis:
+    image: redis:7.2
+    restart: always
+    ports:
+      - "6379:6379"
+
+  backend:
+      build:
+        context: .
+        dockerfile: Dockerfile.backend
+      depends_on:
+        - mysql
+        - redis
+      environment:
+        # NODE_ENV: production
+        VIRTUAL_HOST: api-prod.takeoff.unomok.com
+        VIRTUAL_PORT: 4000
+      ports:
+        - "4000:4000"
+      volumes:
+        - .:/app
+      networks:
+        - default
+        - proxy-net
+
+  frontend:
+      build:
+        context: .
+        dockerfile: Dockerfile.frontend
+      depends_on:
+        - backend
+      environment:
+        VIRTUAL_HOST: panel.unomok.com
+        VIRTUAL_PORT: 3000
+      ports:
+        - "3000:3000"
+      volumes:
+        - .:/app
+      networks:
+        - default
+        - proxy-net
+
+volumes:
+  mysql_data:
+
+networks:
+  proxy-net:
+    external: true
+    name: proxy-network
+  default:
+    driver: bridge

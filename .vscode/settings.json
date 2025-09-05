@@ -1,0 +1,9 @@
+{
+  "eslint.workingDirectories": [
+    {
+      "mode": "auto"
+    }
+  ],
+  "zencoder.enableRepoIndexing": true,
+  "postman.settings.dotenv-detection-notification-visibility": false
+}
